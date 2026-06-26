@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>shibal Plans</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="global-nav" aria-label="Global navigation">
+      <a class="brand-mark" href="./" aria-label="shibal Plans home">S</a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#map">Map</a>
+        <a href="#regions">Regions</a>
+        <a href="#plan-form">Plan</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" id="start">
+        <p class="eyebrow">Friends-only trip planner</p>
+        <h1>Shibal Plans</h1>
+        <p class="tagline">지역을 골라주세요.</p>
+        <div class="hero-actions" aria-label="Page actions">
+          <a class="button-primary" href="#map">Open map</a>
+          <a class="button-secondary" href="#regions">View list</a>
+        </div>
+      </section>
+
+      <section class="map-section" id="map" aria-labelledby="map-title">
+        <div class="section-head">
+          <h2 id="map-title">대한민국 지도</h2>
+          <p>시/도를 눌러 약속을 만들 지역을 먼저 골라줘.</p>
+        </div>
+
+        <div class="map-content">
+          <div class="map-column">
+            <div class="map-shell">
+              <img
+                class="korea-map"
+                src="./assets/korea-map-reference.png"
+                alt="대한민국 지도"
+                width="1080"
+                height="768"
+              />
+
+              <button class="region-pin" style="--x: 41.2%; --y: 15.2%" data-region="서울특별시">서울</button>
+              <button class="region-pin" style="--x: 38.3%; --y: 17.5%" data-region="인천광역시">인천</button>
+              <button class="region-pin" style="--x: 46.1%; --y: 18.8%" data-region="경기도">경기</button>
+              <button class="region-pin" style="--x: 58.0%; --y: 8.5%" data-region="강원특별자치도">강원</button>
+              <button class="region-pin" style="--x: 47.3%; --y: 34.8%" data-region="세종특별자치시">세종</button>
+              <button class="region-pin" style="--x: 49.1%; --y: 36.3%" data-region="대전광역시">대전</button>
+              <button class="region-pin" style="--x: 45.1%; --y: 29.9%" data-region="충청남도">충남</button>
+              <button class="region-pin" style="--x: 52.6%; --y: 27.6%" data-region="충청북도">충북</button>
+              <button class="region-pin" style="--x: 43.0%; --y: 48.8%" data-region="전북특별자치도">전북</button>
+              <button class="region-pin" style="--x: 39.1%; --y: 60.4%" data-region="전라남도">전남</button>
+              <button class="region-pin" style="--x: 38.7%; --y: 54.3%" data-region="광주광역시">광주</button>
+              <button class="region-pin" style="--x: 57.8%; --y: 39.9%" data-region="경상북도">경북</button>
+              <button class="region-pin" style="--x: 61.5%; --y: 48.6%" data-region="대구광역시">대구</button>
+              <button class="region-pin" style="--x: 56.1%; --y: 56.3%" data-region="경상남도">경남</button>
+              <button class="region-pin" style="--x: 69.1%; --y: 55.0%" data-region="부산광역시">부산</button>
+              <button class="region-pin" style="--x: 70.4%; --y: 47.5%" data-region="울산광역시">울산</button>
+              <button class="region-pin" style="--x: 37.0%; --y: 89.8%" data-region="제주특별자치도">제주</button>
+            </div>
+
+            <p class="selected-region" aria-live="polite">Select a region.</p>
+          </div>
+
+          <aside class="plans-card" aria-labelledby="plans-title">
+            <div class="plans-card-head">
+              <div>
+                <p class="eyebrow">Saved plans</p>
+                <h2 id="plans-title">약속 테이블</h2>
+              </div>
+              <div class="plans-actions">
+                <button class="admin-toggle" type="button">관리자</button>
+                <a class="map-link is-disabled" href="#" target="_blank" rel="noreferrer" aria-disabled="true">네이버 지도</a>
+              </div>
+            </div>
+
+            <div class="plans-table-wrap">
+              <table class="plans-table">
+                <thead>
+                  <tr>
+                    <th>지역</th>
+                    <th>날짜</th>
+                    <th>계획자</th>
+                    <th>내용</th>
+                    <th>지도</th>
+                    <th class="admin-only">관리</th>
+                  </tr>
+                </thead>
+                <tbody id="plans-table-body">
+                  <tr class="empty-row">
+                    <td colspan="6">저장된 약속이 아직 없어.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="admin-note">관리자 모드에서만 삭제할 수 있어.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="regions-panel" id="regions" aria-labelledby="regions-title">
+        <details class="regions-disclosure">
+          <summary>
+            <span>
+              <span class="eyebrow">Region list</span>
+              <span id="regions-title">지역</span>
+            </span>
+            <span class="summary-action">열기</span>
+          </summary>
+
+          <div class="region-grid">
+            <button data-region="서울특별시">서울특별시</button>
+            <button data-region="부산광역시">부산광역시</button>
+            <button data-region="대구광역시">대구광역시</button>
+            <button data-region="인천광역시">인천광역시</button>
+            <button data-region="광주광역시">광주광역시</button>
+            <button data-region="대전광역시">대전광역시</button>
+            <button data-region="울산광역시">울산광역시</button>
+            <button data-region="세종특별자치시">세종특별자치시</button>
+            <button data-region="경기도">경기도</button>
+            <button data-region="강원특별자치도">강원특별자치도</button>
+            <button data-region="충청북도">충청북도</button>
+            <button data-region="충청남도">충청남도</button>
+            <button data-region="전북특별자치도">전북특별자치도</button>
+            <button data-region="전라남도">전라남도</button>
+            <button data-region="경상북도">경상북도</button>
+            <button data-region="경상남도">경상남도</button>
+            <button data-region="제주특별자치도">제주특별자치도</button>
+          </div>
+        </details>
+      </section>
+
+      <section class="plan-panel" id="plan-form" aria-labelledby="plan-title">
+        <div class="plan-card">
+          <p class="eyebrow">New plan</p>
+          <h2 id="plan-title">약속 만들기</h2>
+          <p class="plan-region" aria-live="polite">지역을 먼저 선택해줘.</p>
+
+          <form class="plan-form">
+            <input type="hidden" id="selected-region-input" name="region" />
+
+            <div class="date-row">
+              <label>
+                <span>출발일</span>
+                <input type="date" name="startDate" required />
+              </label>
+              <label>
+                <span>도착일</span>
+                <input type="date" name="endDate" required />
+              </label>
+            </div>
+
+            <label>
+              <span>계획자 이름</span>
+              <input type="text" name="planner" placeholder="예: 효범" autocomplete="name" required />
+            </label>
+
+            <label>
+              <span>내용</span>
+              <textarea name="details" rows="6" placeholder="어디서, 언제, 무엇을 할지 적어줘."></textarea>
+            </label>
+
+            <div class="form-actions">
+              <button class="button-primary" type="submit">저장</button>
+              <button class="button-secondary" type="reset">취소</button>
+            </div>
+          </form>
+
+          <output class="plan-output" aria-live="polite"></output>
+        </div>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
