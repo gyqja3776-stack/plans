@@ -537,6 +537,7 @@ h2 {
 .place-preview {
   display: grid;
   gap: 3px;
+  min-width: 0;
   padding: 10px;
   border: 1px solid rgba(41, 151, 255, 0.38);
   border-radius: 11px;
@@ -545,6 +546,7 @@ h2 {
 }
 
 .place-preview strong {
+  min-width: 0;
   color: #ffffff;
   font-size: 13px;
   font-weight: 600;
@@ -552,6 +554,7 @@ h2 {
 }
 
 .place-preview span {
+  min-width: 0;
   color: #2997ff;
   font-size: 12px;
   line-height: 1.25;
@@ -832,30 +835,40 @@ body.is-admin .admin-only {
   }
 
   .plans-table tr {
-    padding: 14px 0 16px;
+    display: grid;
+    gap: 10px;
+    padding: 16px 0 18px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.14);
   }
 
   .plans-table td {
     display: grid;
-    grid-template-columns: 58px minmax(0, 1fr);
+    grid-template-columns: 72px minmax(0, 1fr);
     align-items: start;
     gap: 12px;
-    padding: 6px 0;
+    width: 100% !important;
+    min-width: 0;
+    padding: 0;
     border-bottom: 0;
-    overflow-wrap: normal;
+    overflow-wrap: break-word;
     word-break: keep-all;
+    white-space: normal;
   }
 
   .plans-table td::before {
     content: attr(data-label);
+    display: block;
+    margin-bottom: 0;
     color: #cccccc;
+    font-size: 12px;
     font-weight: 600;
+    line-height: 1.25;
     white-space: nowrap;
   }
 
   .plans-table .empty-row td {
     display: block;
+    width: 100% !important;
     text-align: center;
   }
 
@@ -873,24 +886,14 @@ body.is-admin .admin-only {
     -webkit-line-clamp: unset;
   }
 
-  .plans-table td:nth-child(1),
-  .plans-table td:nth-child(2),
-  .plans-table td:nth-child(3),
-  .plans-table td:nth-child(5),
-  .plans-table td:nth-child(6),
-  .plans-table td:nth-child(7) {
-    white-space: nowrap;
-  }
-
-  .plans-table td:nth-child(5) {
+  .plans-table td a {
+    overflow-wrap: anywhere;
     white-space: normal;
   }
 
-  .plans-table td a {
-    white-space: nowrap;
-  }
-
   .plans-table td .place-preview {
+    width: 100%;
+    max-width: 100%;
     white-space: normal;
   }
 
