@@ -70,7 +70,7 @@ async function supabaseRequest(path, options = {}) {
 
   if (!response.ok) {
     const message = await response.text();
-    throw new Error(message || "Supabase request failed.");
+    throw new Error(`Supabase ${response.status}: ${message || response.statusText}`);
   }
 
   if (response.status === 204) {
@@ -93,9 +93,10 @@ async function loadPlans() {
     savedPlans = data.map(normalizePlan);
     renderPlansTable();
   } catch (error) {
+    console.error(error);
     savedPlans = [];
     renderPlansTable();
-    planOutput.textContent = "약속 목록을 불러오지 못했어. Supabase 설정을 확인해줘.";
+    planOutput.textContent = `약속 목록을 불러오지 못했어. ${error.message}`;
   }
 }
 
@@ -231,7 +232,8 @@ plansTableBody.addEventListener("click", async (event) => {
     renderPlansTable();
     planOutput.textContent = "약속을 삭제했어.";
   } catch (error) {
-    planOutput.textContent = "약속을 삭제하지 못했어. Supabase 권한을 확인해줘.";
+    console.error(error);
+    planOutput.textContent = `약속을 삭제하지 못했어. ${error.message}`;
   }
 });
 
@@ -270,7 +272,8 @@ planForm.addEventListener("submit", async (event) => {
     planOutput.innerHTML = `<strong>${escapeHtml(planner)}</strong>님이 만든 <strong>${escapeHtml(currentRegion)}</strong> 약속이 저장됐어. (${escapeHtml(startDate)} ~ ${escapeHtml(endDate)})`;
     planForm.reset();
   } catch (error) {
-    planOutput.textContent = "약속을 저장하지 못했어. Supabase 설정을 확인해줘.";
+    console.error(error);
+    planOutput.textContent = `약속을 저장하지 못했어. ${error.message}`;
   }
 });
 
