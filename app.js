@@ -42,6 +42,8 @@ function normalizePlan(plan) {
     endDate: plan.endDate || plan.end_date,
     planner: plan.planner,
     details: plan.details || "",
+    placeName: plan.placeName || plan.place_name || "",
+    placeUrl: plan.placeUrl || plan.place_url || "",
   };
 }
 
@@ -118,6 +120,8 @@ async function createPlan(plan) {
       end_date: plan.endDate,
       planner: plan.planner,
       details: plan.details,
+      place_name: plan.placeName,
+      place_url: plan.placeUrl,
     }),
   });
 
@@ -140,7 +144,7 @@ function renderPlansTable() {
   if (savedPlans.length === 0) {
     plansTableBody.innerHTML = `
       <tr class="empty-row">
-        <td colspan="6">저장된 약속이 아직 없어.</td>
+        <td colspan="7">저장된 약속이 아직 없어.</td>
       </tr>
     `;
     return;
@@ -152,6 +156,16 @@ function renderPlansTable() {
       const dateText = `${escapeHtml(plan.startDate)} ~ ${escapeHtml(plan.endDate)}`;
       const mapUrl = getNaverMapUrl(plan.region);
       const detailText = plan.details ? escapeHtml(plan.details) : "내용 없음";
+      const placePreview =
+        plan.placeUrl || plan.placeName
+          ? `
+            <a class="place-preview" href="${escapeHtml(plan.placeUrl || mapUrl)}" target="_blank" rel="noreferrer">
+              <span class="place-preview-kicker">Naver Place</span>
+              <strong>${escapeHtml(plan.placeName || "장소 링크")}</strong>
+              <span>${escapeHtml(plan.placeUrl ? "플레이스 열기" : "지역 지도에서 찾기")}</span>
+            </a>
+          `
+          : `<span class="muted-cell">없음</span>`;
 
       return `
         <tr data-plan-id="${escapeHtml(plan.id)}">
@@ -159,6 +173,7 @@ function renderPlansTable() {
           <td data-label="날짜">${dateText}</td>
           <td data-label="계획자">${escapeHtml(plan.planner)}</td>
           <td data-label="내용"><div class="plan-detail">${detailText}</div></td>
+          <td data-label="장소">${placePreview}</td>
           <td data-label="지도"><a href="${mapUrl}" target="_blank" rel="noreferrer">열기</a></td>
           <td class="admin-only" data-label="관리">
             <button class="delete-plan" type="button" data-delete-id="${escapeHtml(plan.id)}">삭제</button>
@@ -245,6 +260,8 @@ planForm.addEventListener("submit", async (event) => {
   const endDate = formData.get("endDate");
   const planner = formData.get("planner").trim();
   const details = formData.get("details").trim();
+  const placeName = formData.get("placeName").trim();
+  const placeUrl = formData.get("placeUrl").trim();
 
   if (!currentRegion) {
     planOutput.textContent = "지역을 먼저 선택해줘.";
@@ -263,6 +280,8 @@ planForm.addEventListener("submit", async (event) => {
     endDate,
     planner,
     details,
+    placeName,
+    placeUrl,
   };
 
   try {

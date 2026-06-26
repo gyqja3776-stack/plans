@@ -86,13 +86,14 @@
                     <th>날짜</th>
                     <th>계획자</th>
                     <th>내용</th>
+                    <th>장소</th>
                     <th>지도</th>
                     <th class="admin-only">관리</th>
                   </tr>
                 </thead>
                 <tbody id="plans-table-body">
                   <tr class="empty-row">
-                    <td colspan="6">저장된 약속이 아직 없어.</td>
+                    <td colspan="7">저장된 약속이 아직 없어.</td>
                   </tr>
                 </tbody>
               </table>
@@ -163,6 +164,17 @@
               <span>내용</span>
               <textarea name="details" rows="6" placeholder="어디서, 언제, 무엇을 할지 적어줘."></textarea>
             </label>
+
+            <div class="place-row">
+              <label>
+                <span>맛집/장소 이름 <em>선택</em></span>
+                <input type="text" name="placeName" placeholder="예: 성심당 본점" />
+              </label>
+              <label>
+                <span>네이버 플레이스 링크 <em>선택</em></span>
+                <input type="url" name="placeUrl" placeholder="https://naver.me/..." />
+              </label>
+            </div>
 
             <div class="form-actions">
               <button class="button-primary" type="submit">저장</button>
