@@ -10,15 +10,42 @@ const controls = Array.from(document.querySelectorAll("[data-region]"));
 
 const storageKey = "shibalPlans.savedPlans";
 const adminCode = "admin";
+const supabaseConfig = window.SHIBAL_SUPABASE || {};
+const hasSupabase =
+  supabaseConfig.url &&
+  supabaseConfig.anonKey &&
+  !supabaseConfig.url.includes("YOUR_SUPABASE") &&
+  !supabaseConfig.anonKey.includes("YOUR_SUPABASE");
+
 let currentRegion = "";
-let savedPlans = loadPlans();
+let savedPlans = [];
 let isAdmin = false;
 
 function getNaverMapUrl(regionName) {
   return `https://map.naver.com/p/search/${encodeURIComponent(regionName)}`;
 }
 
-function loadPlans() {
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+function normalizePlan(plan) {
+  return {
+    id: plan.id,
+    region: plan.region,
+    startDate: plan.startDate || plan.start_date,
+    endDate: plan.endDate || plan.end_date,
+    planner: plan.planner,
+    details: plan.details || "",
+  };
+}
+
+function getLocalPlans() {
   try {
     return JSON.parse(localStorage.getItem(storageKey)) || [];
   } catch {
@@ -26,17 +53,86 @@ function loadPlans() {
   }
 }
 
-function savePlans() {
+function saveLocalPlans() {
   localStorage.setItem(storageKey, JSON.stringify(savedPlans));
 }
 
-function escapeHtml(value) {
-  return String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#039;");
+async function supabaseRequest(path, options = {}) {
+  const response = await fetch(`${supabaseConfig.url}/rest/v1/${path}`, {
+    ...options,
+    headers: {
+      apikey: supabaseConfig.anonKey,
+      Authorization: `Bearer ${supabaseConfig.anonKey}`,
+      "Content-Type": "application/json",
+      ...(options.headers || {}),
+    },
+  });
+
+  if (!response.ok) {
+    const message = await response.text();
+    throw new Error(message || "Supabase request failed.");
+  }
+
+  if (response.status === 204) {
+    return null;
+  }
+
+  return response.json();
+}
+
+async function loadPlans() {
+  if (!hasSupabase) {
+    savedPlans = getLocalPlans().map(normalizePlan);
+    renderPlansTable();
+    planOutput.textContent = "Supabase 설정 전이라 이 브라우저에만 임시 저장돼.";
+    return;
+  }
+
+  try {
+    const data = await supabaseRequest("plans?select=*&order=created_at.desc");
+    savedPlans = data.map(normalizePlan);
+    renderPlansTable();
+  } catch (error) {
+    savedPlans = [];
+    renderPlansTable();
+    planOutput.textContent = "약속 목록을 불러오지 못했어. Supabase 설정을 확인해줘.";
+  }
+}
+
+async function createPlan(plan) {
+  if (!hasSupabase) {
+    savedPlans = [plan, ...savedPlans];
+    saveLocalPlans();
+    return plan;
+  }
+
+  const rows = await supabaseRequest("plans", {
+    method: "POST",
+    headers: {
+      Prefer: "return=representation",
+    },
+    body: JSON.stringify({
+      region: plan.region,
+      start_date: plan.startDate,
+      end_date: plan.endDate,
+      planner: plan.planner,
+      details: plan.details,
+    }),
+  });
+
+  return normalizePlan(rows[0]);
+}
+
+async function deletePlan(planId) {
+  if (!hasSupabase) {
+    savedPlans = savedPlans.filter((plan) => String(plan.id) !== String(planId));
+    saveLocalPlans();
+    return;
+  }
+
+  await supabaseRequest(`plans?id=eq.${encodeURIComponent(planId)}`, {
+    method: "DELETE",
+  });
 }
 
 function renderPlansTable() {
@@ -50,20 +146,21 @@ function renderPlansTable() {
   }
 
   plansTableBody.innerHTML = savedPlans
-    .map((plan) => {
+    .map((rawPlan) => {
+      const plan = normalizePlan(rawPlan);
       const dateText = `${escapeHtml(plan.startDate)} ~ ${escapeHtml(plan.endDate)}`;
       const mapUrl = getNaverMapUrl(plan.region);
       const detailText = plan.details ? escapeHtml(plan.details) : "내용 없음";
 
       return `
-        <tr data-plan-id="${plan.id}">
+        <tr data-plan-id="${escapeHtml(plan.id)}">
           <td data-label="지역">${escapeHtml(plan.region)}</td>
           <td data-label="날짜">${dateText}</td>
           <td data-label="계획자">${escapeHtml(plan.planner)}</td>
           <td data-label="내용"><div class="plan-detail">${detailText}</div></td>
           <td data-label="지도"><a href="${mapUrl}" target="_blank" rel="noreferrer">열기</a></td>
           <td class="admin-only" data-label="관리">
-            <button class="delete-plan" type="button" data-delete-id="${plan.id}">삭제</button>
+            <button class="delete-plan" type="button" data-delete-id="${escapeHtml(plan.id)}">삭제</button>
           </td>
         </tr>
       `;
@@ -119,21 +216,26 @@ adminToggle.addEventListener("click", () => {
   planOutput.textContent = "관리자 모드가 켜졌어.";
 });
 
-plansTableBody.addEventListener("click", (event) => {
+plansTableBody.addEventListener("click", async (event) => {
   const deleteButton = event.target.closest("[data-delete-id]");
 
   if (!deleteButton || !isAdmin) {
     return;
   }
 
-  const planId = Number(deleteButton.dataset.deleteId);
-  savedPlans = savedPlans.filter((plan) => plan.id !== planId);
-  savePlans();
-  renderPlansTable();
-  planOutput.textContent = "약속을 삭제했어.";
+  const planId = deleteButton.dataset.deleteId;
+
+  try {
+    await deletePlan(planId);
+    savedPlans = savedPlans.filter((plan) => String(plan.id) !== String(planId));
+    renderPlansTable();
+    planOutput.textContent = "약속을 삭제했어.";
+  } catch (error) {
+    planOutput.textContent = "약속을 삭제하지 못했어. Supabase 권한을 확인해줘.";
+  }
 });
 
-planForm.addEventListener("submit", (event) => {
+planForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   const formData = new FormData(planForm);
@@ -153,7 +255,7 @@ planForm.addEventListener("submit", (event) => {
   }
 
   const plan = {
-    id: Date.now(),
+    id: crypto.randomUUID ? crypto.randomUUID() : Date.now(),
     region: currentRegion,
     startDate,
     endDate,
@@ -161,15 +263,19 @@ planForm.addEventListener("submit", (event) => {
     details,
   };
 
-  savedPlans = [plan, ...savedPlans];
-  savePlans();
-  renderPlansTable();
-
-  planOutput.innerHTML = `<strong>${planner}</strong>님이 만든 <strong>${currentRegion}</strong> 약속이 저장됐어. (${startDate} ~ ${endDate})`;
+  try {
+    const createdPlan = await createPlan(plan);
+    savedPlans = [createdPlan, ...savedPlans.filter((item) => item.id !== createdPlan.id)];
+    renderPlansTable();
+    planOutput.innerHTML = `<strong>${escapeHtml(planner)}</strong>님이 만든 <strong>${escapeHtml(currentRegion)}</strong> 약속이 저장됐어. (${escapeHtml(startDate)} ~ ${escapeHtml(endDate)})`;
+    planForm.reset();
+  } catch (error) {
+    planOutput.textContent = "약속을 저장하지 못했어. Supabase 설정을 확인해줘.";
+  }
 });
 
 planForm.addEventListener("reset", () => {
   planOutput.textContent = "";
 });
 
-renderPlansTable();
+loadPlans();
